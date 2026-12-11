@@ -1,0 +1,19 @@
+name: Build PC server (.exe)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --upgrade pip pyinstaller pyserial pywin32
+      - run: python -m PyInstaller --onefile --name ppt-remote-server --collect-all win32com --hidden-import pythoncom --hidden-import pywintypes pc/server.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ppt-remote-server-exe
+          path: dist/ppt-remote-server.exe
